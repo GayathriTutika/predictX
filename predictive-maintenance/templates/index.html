@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PredictX | Industrial Predictive Maintenance</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="theme-dark">
+
+    <div class="app-layout">
+        
+        <!-- ====================================================================
+             LEFT SIDEBAR NAVIGATION
+             ==================================================================== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo-icon">
+                    <i class="fa-solid fa-gear fa-spin-pulse"></i>
+                </div>
+                <div class="brand-title">
+                    <span class="brand-name">PREDICT<span class="highlight-cyan">X</span></span>
+                    <span class="brand-tag" data-i18n="tag_predictive_maint">PREDICTIVE MAINTENANCE</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="#dashboard" class="nav-item active" data-view="dashboard" onclick="navigate('dashboard')">
+                    <i class="fa-solid fa-table-columns"></i>
+                    <span data-i18n="nav_dashboard">Dashboard</span>
+                </a>
+                <a href="#sensors" class="nav-item" data-view="sensors" onclick="navigate('sensors')">
+                    <i class="fa-solid fa-microchip"></i>
+                    <span data-i18n="nav_sensor_monitor">Sensor Monitor</span>
+                </a>
+                <a href="#charts" class="nav-item" data-view="charts" onclick="navigate('charts')">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span data-i18n="nav_live_charts">Live Charts</span>
+                </a>
+                <a href="#voice" class="nav-item" data-view="voice" onclick="navigate('voice')">
+                    <i class="fa-solid fa-microphone-lines"></i>
+                    <span data-i18n="nav_voice_assistant">Voice Assistant</span>
+                    <span class="voice-pulse-badge">AI</span>
+                </a>
+                <a href="#history" class="nav-item" data-view="history" onclick="navigate('history')">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span data-i18n="nav_history">History</span>
+                </a>
+                <a href="#alerts" class="nav-item" data-view="alerts" onclick="navigate('alerts')">
+                    <i class="fa-solid fa-bell"></i>
+                    <span data-i18n="nav_alerts">Alerts</span>
+                    <span class="alert-count-pill" id="sidebarAlertCount">0</span>
+                </a>
+                <a href="#reports" class="nav-item" data-view="reports" onclick="navigate('reports')">
+                    <i class="fa-solid fa-file-waveform"></i>
+                    <span data-i18n="nav_reports">Reports</span>
+                </a>
+                <a href="#settings" class="nav-item" data-view="settings" onclick="navigate('settings')">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span data-i18n="nav_settings">Settings</span>
+                </a>
+                <a href="#about" class="nav-item" data-view="about" onclick="navigate('about')">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span data-i18n="nav_about">About</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="robot-graphic">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="system-status-indicator">
+                    <span class="status-pulse-dot"></span>
+                    <div class="sys-text">
+                        <div class="sys-title" data-i18n="lbl_system_status">System Status</div>
+                        <div class="sys-sub" data-i18n="lbl_all_systems_operational">All Systems Operational</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ====================================================================
+             MAIN CONTENT WRAPPER
+             ==================================================================== -->
+        <div class="main-wrapper">
+            
+            <!-- TOP NAVBAR -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="hamburger-btn" onclick="toggleSidebar()" title="Toggle Sidebar">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="machine-title-badge">
+                        <span class="badge-prefix" data-i18n="lbl_machine_prefix">Machine :</span>
+                        <span class="machine-id-text" id="headerMachineName">CNC Milling Machine - 01</span>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <!-- LANGUAGE SELECTOR -->
+                    <div class="language-selector-wrapper">
+                        <span class="lang-icon"><i class="fa-solid fa-language"></i></span>
+                        <div class="language-buttons">
+                            <button class="lang-btn active" id="langBtnEn" onclick="setLanguage('en')">English</button>
+                            <span class="lang-divider">|</span>
+                            <button class="lang-btn" id="langBtnTe" onclick="setLanguage('te')">తెలుగు</button>
+                            <span class="lang-divider">|</span>
+                            <button class="lang-btn" id="langBtnHi" onclick="setLanguage('hi')">हिन्दी</button>
+                        </div>
+                    </div>
+
+                    <!-- DATE & TIME CLOCK -->
+                    <div class="datetime-display">
+                        <span class="date-text" id="liveDateText">20 May 2025</span>
+                        <span class="time-text" id="liveTimeText">11:24:30 AM</span>
+                    </div>
+
+                    <!-- LIVE STREAMING STATUS BADGE -->
+                    <div class="live-pill" id="livePillIndicator">
+                        <span class="live-glow-dot"></span>
+                        <span class="live-label" data-i18n="lbl_live">LIVE</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ================================================================
+                 DYNAMIC VIEWS CONTAINER (SPA)
+                 ================================================================ -->
+            <main class="content-viewport">
+                
+                <!-- ============================================================
+                     VIEW 1: MAIN DASHBOARD (Exact Match to Industrial Layout)
+                     ============================================================ -->
+                <div class="view-panel active" id="view-dashboard">
+                    
+                    <!-- Experiment Test Station & Manual Selector -->
+                    <div class="glass-card experiment-control-station">
+                        <div class="exp-control-group">
+                            <div class="exp-select-box">
+                                <label class="exp-label"><i class="fa-solid fa-flask"></i> <span data-i18n="lbl_select_experiment">SELECT EXPERIMENT:</span></label>
+                                <select id="expSelector" class="exp-dropdown" onchange="onExperimentSelect(this.value)">
+                                    <option value="Exp_01">EXP 01 (Unworn Tool - Nominal)</option>
+                                    <option value="Exp_02">EXP 02 (Unworn Tool - Nominal)</option>
+                                    <option value="Exp_03">EXP 03 (Unworn Tool - Nominal)</option>
+                                    <option value="Exp_04">EXP 04 (Unworn Tool - Low Pressure Risk)</option>
+                                    <option value="Exp_05">EXP 05 (Unworn Tool - Low Pressure Risk)</option>
+                                    <option value="Exp_06">EXP 06 (Worn Tool - Critical Chatter)</option>
+                                    <option value="Exp_07">EXP 07 (Worn Tool - High Wear)</option>
+                                    <option value="Exp_08">EXP 08 (Worn Tool - High Wear)</option>
+                                    <option value="Exp_09">EXP 09 (Worn Tool - High Wear)</option>
+                                    <option value="Exp_10">EXP 10 (Worn Tool - Flank Wear)</option>
+                                    <option value="Exp_11">EXP 11 (Unworn Tool - Nominal High-Speed)</option>
+                                    <option value="Exp_12">EXP 12 (Unworn Tool - Nominal High-Speed)</option>
+                                    <option value="Exp_13">EXP 13 (Worn Tool - Severe Wear)</option>
+                                    <option value="Exp_14">EXP 14 (Worn Tool - Severe Wear)</option>
+                                    <option value="Exp_15">EXP 15 (Worn Tool - High Chatter)</option>
+                                    <option value="Exp_16">EXP 16 (Worn Tool - Warning Drift)</option>
+                                    <option value="Exp_17">EXP 17 (Unworn Tool - Nominal)</option>
+                                    <option value="Exp_18">EXP 18 (Worn Tool - Critical Breakdown)</option>
+                                </select>
+                            </div>
+
+                            <div class="exp-actions-box">
+                                <button id="btnStartTest" class="btn-exp-action btn-exp-start" onclick="startExperimentTest()">
+                                    <i class="fa-solid fa-play"></i> <span data-i18n="btn_start_test">START TEST</span>
+                                </button>
+                                <button id="btnStopTest" class="btn-exp-action btn-exp-stop" onclick="stopExperimentTest()">
+                                    <i class="fa-solid fa-pause"></i> <span data-i18n="btn_stop_test">STOP</span>
+                                </button>
+                                <button id="btnResetTest" class="btn-exp-action btn-exp-reset" onclick="resetExperimentTest()">
+                                    <i class="fa-solid fa-rotate-left"></i> <span data-i18n="btn_reset_test">RESET</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Experiment Telemetry Meta Badges -->
+                        <div class="exp-live-stats-bar">
+                            <div class="exp-stat-item">
+                                <span class="stat-key" data-i18n="lbl_curr_exp">Current Experiment:</span>
+                                <strong class="stat-val text-cyan" id="dashExpName">EXP 01</strong>
+                            </div>
+                            <div class="exp-stat-item">
+                                <span class="stat-key" data-i18n="lbl_curr_row">Current Row:</span>
+                                <strong class="stat-val text-orange" id="dashExpRow">1 / 211</strong>
+                            </div>
+                            <div class="exp-stat-item">
+                                <span class="stat-key" data-i18n="lbl_process">Process:</span>
+                                <strong class="stat-val text-purple" id="dashExpProcess">Layer 1 Up</strong>
+                            </div>
+                            <div class="exp-stat-item">
+                                <span class="stat-key" data-i18n="lbl_tool_cond">Tool State:</span>
+                                <strong class="stat-val text-green" id="dashExpTool">Unworn (Healthy)</strong>
+                            </div>
+                            <div class="exp-stat-item">
+                                <span class="stat-key" data-i18n="lbl_alert_state">Alert:</span>
+                                <strong class="stat-val text-green" id="dashExpAlert">Not Triggered</strong>
+                            </div>
+                            <div class="exp-stat-item">
+                                <span class="stat-key" data-i18n="lbl_test_state">Test Status:</span>
+                                <span class="exp-status-pill pill-running" id="dashExpStatusPill">STREAMING</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Row 1: KPI Summary Cards -->
+                    <div class="kpi-top-row">
+                        
+                        <!-- KPI Card 1: Machine Status -->
+                        <div class="glass-card kpi-card-summary">
+                            <div class="kpi-icon-square icon-pulse-blue">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </div>
+                            <div class="kpi-content-wrap">
+                                <div class="kpi-header-label" data-i18n="lbl_machine_status">MACHINE STATUS</div>
+                                <div class="kpi-status-text status-normal-color" id="dashStatusVal">NORMAL</div>
+                                <div class="kpi-sub-desc" id="dashStatusSub" data-i18n="sub_machine_operating_normally">Machine is operating normally</div>
+                            </div>
+                        </div>
+
+                        <!-- KPI Card 2: Machine Health -->
+                        <div class="glass-card kpi-card-summary">
+                            <div class="kpi-icon-square icon-shield-green">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                            <div class="kpi-content-wrap">
+                                <div class="kpi-header-label" data-i18n="lbl_machine_health">MACHINE HEALTH</div>
+                                <div class="kpi-value-row">
+                                    <span class="kpi-giant-num" id="dashHealthVal">92</span>
+                                    <span class="kpi-giant-unit">%</span>
+                                </div>
+                                <div class="kpi-progress-track">
+                                    <div class="kpi-progress-bar bar-green" id="dashHealthProgressBar" style="width: 92%;"></div>
+                                </div>
+                                <div class="kpi-sub-desc" id="dashHealthSub" data-i18n="sub_health_excellent">Excellent</div>
+                            </div>
+                        </div>
+
+                        <!-- KPI Card 3: Failure Risk -->
+                        <div class="glass-card kpi-card-summary">
+                            <div class="kpi-icon-square icon-warn-amber">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <div class="kpi-content-wrap">
+                                <div class="kpi-header-label" data-i18n="lbl_failure_risk">FAILURE RISK</div>
+                                <div class="kpi-value-row">
+                                    <span class="kpi-giant-num" id="dashRiskVal">18</span>
+                                    <span class="kpi-giant-unit">%</span>
+                                </div>
+                                <div class="kpi-progress-track">
+                                    <div class="kpi-progress-bar bar-amber" id="dashRiskProgressBar" style="width: 18%;"></div>
+                                </div>
+                                <div class="kpi-sub-desc" id="dashRiskSub" data-i18n="sub_risk_low">Low Risk</div>
+                            </div>
+                        </div>
+
+                        <!-- KPI Card 4: Maintenance Due -->
+                        <div class="glass-card kpi-card-summary">
+                            <div class="kpi-icon-square icon-cal-purple">
+                                <i class="fa-solid fa-calendar-days"></i>
+                            </div>
+                            <div class="kpi-content-wrap">
+                                <div class="kpi-header-label" data-i18n="lbl_maintenance_due">MAINTENANCE DUE</div>
+                                <div class="kpi-value-row">
+                                    <span class="kpi-giant-num" id="dashMaintDueVal">15</span>
+                                    <span class="kpi-giant-unit" data-i18n="unit_days">Days</span>
+                                </div>
+                                <div class="kpi-sub-desc" data-i18n="sub_next_maintenance">Next maintenance cycle</div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Row 2: 4 Sensor Cards + Maintenance Recommendation -->
+                    <div class="sensor-and-rec-row">
+                        
+                        <!-- 4 Sensor Cards Grid -->
+                        <div class="sensor-cards-grid">
+                            
+                            <!-- Sensor 1: Temperature -->
+                            <div class="glass-card sensor-stat-card">
+                                <div class="sensor-card-head">
+                                    <div class="sensor-stat-icon icon-temp"><i class="fa-solid fa-temperature-half"></i></div>
+                                    <div class="sensor-stat-title" data-i18n="sensor_temperature">TEMPERATURE</div>
+                                </div>
+                                <div class="sensor-stat-value">
+                                    <span class="sensor-big-num" id="dashTempVal">42.6</span>
+                                    <span class="sensor-unit-tag">°C</span>
+                                </div>
+                                <div class="sensor-stat-range">
+                                    <span data-i18n="lbl_normal_range">Normal Range</span>: <span class="range-vals">30 - 80 °C</span>
+                                </div>
+                            </div>
+
+                            <!-- Sensor 2: Vibration -->
+                            <div class="glass-card sensor-stat-card">
+                                <div class="sensor-card-head">
+                                    <div class="sensor-stat-icon icon-vib"><i class="fa-solid fa-wave-square"></i></div>
+                                    <div class="sensor-stat-title" data-i18n="sensor_vibration">VIBRATION</div>
+                                </div>
+                                <div class="sensor-stat-value">
+                                    <span class="sensor-big-num" id="dashVibVal">2.35</span>
+                                    <span class="sensor-unit-tag">mm/s</span>
+                                </div>
+                                <div class="sensor-stat-range">
+                                    <span data-i18n="lbl_normal_range">Normal Range</span>: <span class="range-vals">0 - 5 mm/s</span>
+                                </div>
+                            </div>
+
+                            <!-- Sensor 3: Current -->
+                            <div class="glass-card sensor-stat-card">
+                                <div class="sensor-card-head">
+                                    <div class="sensor-stat-icon icon-curr"><i class="fa-solid fa-bolt"></i></div>
+                                    <div class="sensor-stat-title" data-i18n="sensor_current">CURRENT</div>
+                                </div>
+                                <div class="sensor-stat-value">
+                                    <span class="sensor-big-num" id="dashCurrVal">7.62</span>
+                                    <span class="sensor-unit-tag">A</span>
+                                </div>
+                                <div class="sensor-stat-range">
+                                    <span data-i18n="lbl_normal_range">Normal Range</span>: <span class="range-vals">0 - 15 A</span>
+                                </div>
+                            </div>
+
+                            <!-- Sensor 4: Pressure -->
+                            <div class="glass-card sensor-stat-card">
+                                <div class="sensor-card-head">
+                                    <div class="sensor-stat-icon icon-pres"><i class="fa-solid fa-gauge-high"></i></div>
+                                    <div class="sensor-stat-title" data-i18n="sensor_pressure">PRESSURE</div>
+                                </div>
+                                <div class="sensor-stat-value">
+                                    <span class="sensor-big-num" id="dashPresVal">5.48</span>
+                                    <span class="sensor-unit-tag" id="dashPresUnit">bar</span>
+                                </div>
+                                <div class="sensor-stat-range">
+                                    <span data-i18n="lbl_normal_range">Normal Range</span>: <span class="range-vals">0 - 10 bar</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Maintenance Recommendation Card -->
+                        <div class="glass-card rec-card-large">
+                            <div class="rec-card-header">
+                                <div class="rec-icon-box"><i class="fa-solid fa-wrench"></i></div>
+                                <div class="rec-header-text" data-i18n="lbl_maint_recommendation">MAINTENANCE RECOMMENDATION</div>
+                                <div class="rec-watermark"><i class="fa-solid fa-clipboard-check"></i></div>
+                            </div>
+                            <div class="rec-body-text">
+                                <p class="rec-primary-statement" id="dashRecText">Machine operating normally. Continue regular monitoring.</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Row 3: Live Sensor Charts + Recent Readings Table + Voice Assistant -->
+                    <div class="analytics-row-3col">
+                        
+                        <!-- Col 1: Live Sensor Charts -->
+                        <div class="glass-card chart-overview-card">
+                            <div class="card-title-bar">
+                                <span class="sec-title" data-i18n="lbl_live_sensor_charts">LIVE SENSOR CHARTS</span>
+                                <div class="custom-chart-legend">
+                                    <span class="leg-item leg-temp"><span class="leg-box"></span> <span data-i18n="legend_temp">Temperature (°C)</span></span>
+                                    <span class="leg-item leg-vib"><span class="leg-box"></span> <span data-i18n="legend_vib">Vibration (mm/s)</span></span>
+                                    <span class="leg-item leg-curr"><span class="leg-box"></span> <span data-i18n="legend_curr">Current (A)</span></span>
+                                    <span class="leg-item leg-pres"><span class="leg-box"></span> <span data-i18n="legend_pres">Pressure (bar)</span></span>
+                                </div>
+                            </div>
+                            <div class="chart-canvas-container">
+                                <canvas id="dashOverviewChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Col 2: Recent Sensor Readings Table -->
+                        <div class="glass-card recent-readings-card">
+                            <div class="card-title-bar">
+                                <span class="sec-title" data-i18n="lbl_recent_sensor_readings">RECENT SENSOR READINGS</span>
+                            </div>
+                            <div class="readings-table-wrap">
+                                <table class="compact-telemetry-table">
+                                    <thead>
+                                        <tr>
+                                            <th data-i18n="th_time">Time</th>
+                                            <th data-i18n="th_temp">Temperature (°C)</th>
+                                            <th data-i18n="th_vib">Vibration (mm/s)</th>
+                                            <th data-i18n="th_curr">Current (A)</th>
+                                            <th data-i18n="th_pres">Pressure (bar)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dashTableBody">
+                                        <tr><td colspan="5" class="table-loading-text" data-i18n="msg_connecting_telemetry">Connecting to live stream...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Col 3: Voice Assistant Card (Dashboard Widget) -->
+                        <div class="glass-card voice-assistant-card">
+                            <div class="va-header-bar">
+                                <span class="sec-title" data-i18n="lbl_voice_assistant">VOICE ASSISTANT</span>
+                                <a href="#voice" class="open-full-va-link" onclick="navigate('voice')">
+                                    <span data-i18n="lbl_open_va_space">Open Full Hub</span> <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                            </div>
+                            
+                            <div class="va-interactive-box">
+                                <div class="va-status-label" id="dashVaStatusLabel" data-i18n="va_status_ready">Click to speak...</div>
+                                
+                                <button class="va-mic-button" id="dashVaMicBtn" onclick="toggleVoiceRecognition()" title="Click to speak">
+                                    <div class="mic-pulse-ring"></div>
+                                    <i class="fa-solid fa-microphone" id="dashVaMicIcon"></i>
+                                </button>
+
+                                <div class="va-response-bubble" id="dashVaResponseBubble">
+                                    <div class="va-resp-text" id="dashVaResponseText" data-i18n="va_welcome_msg">"Ask me about machine health, sensor readings, or failure risk."</div>
+                                </div>
+                            </div>
+
+                            <div class="va-prompts-section">
+                                <div class="va-prompt-title" data-i18n="lbl_try_saying">Try saying:</div>
+                                <div class="va-chips-list">
+                                    <button class="va-chip-btn" onclick="sendVoiceQuery('How is the machine?')" data-i18n="chip_how_machine">How is the machine?</button>
+                                    <button class="va-chip-btn" onclick="sendVoiceQuery('What is the failure risk?')" data-i18n="chip_failure_risk">What is the failure risk?</button>
+                                    <button class="va-chip-btn" onclick="sendVoiceQuery('Give maintenance advice')" data-i18n="chip_maint_advice">Give maintenance advice</button>
+                                    <button class="va-chip-btn" onclick="sendVoiceQuery('Show latest sensor values')" data-i18n="chip_latest_sensors">Show latest sensor values</button>
+                                </div>
+                            </div>
+
+                            <div class="va-card-footer">
+                                <span data-i18n="lbl_powered_by_ai">Powered by AI Engine</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Row 4: Alerts Banner -->
+                    <div class="alerts-banner-row">
+                        <div class="glass-card alert-banner-card" id="dashAlertBanner">
+                            <div class="alert-status-icon"><i class="fa-solid fa-circle-check" id="dashAlertIcon"></i></div>
+                            <div class="alert-banner-message" id="dashAlertText" data-i18n="msg_no_critical_alerts">No critical alerts. Machine is operating within normal parameters.</div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- ============================================================
+                     VIEW 2: SENSOR MONITOR (Dedicated Full-Screen Intelligence)
+                     ============================================================ -->
+                <div class="view-panel" id="view-sensors">
+                    <div class="page-title-header">
+                        <div>
+                            <h2 class="page-main-title" data-i18n="page_sensor_monitor_title">Detailed Industrial Sensor Monitor</h2>
+                            <p class="page-sub-title" data-i18n="page_sensor_monitor_subtitle">Comprehensive real-time telemetry diagnostics, health index, min/max metrics, and operating conditions.</p>
+                        </div>
+                        <div class="page-header-actions">
+                            <span class="meta-pill"><i class="fa-solid fa-wifi"></i> <span data-i18n="lbl_connectivity_ok">Sensors Connected (4/4)</span></span>
+                            <span class="meta-pill"><i class="fa-solid fa-clock"></i> <span data-i18n="lbl_interval_2s">Sampling: 2.0s</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Detailed 4-Sensor Grid -->
+                    <div class="deep-sensor-grid">
+                        
+                        <!-- Deep Sensor 1: Temperature -->
+                        <div class="glass-card deep-sensor-card" id="deepCardTemp">
+                            <div class="deep-card-top">
+                                <div class="sensor-badge-wrapper">
+                                    <div class="sensor-icon-box temp-icon"><i class="fa-solid fa-temperature-half"></i></div>
+                                    <div>
+                                        <h3 class="sensor-title-text" data-i18n="sensor_temperature">Temperature Sensor</h3>
+                                        <div class="sensor-id-sub">Transducer ID: PT-100-TH01</div>
+                                    </div>
+                                </div>
+                                <span class="status-indicator-tag tag-normal" id="deepTempTag" data-i18n="status_normal">NORMAL</span>
+                            </div>
+
+                            <div class="deep-live-val-row">
+                                <div class="primary-reading">
+                                    <span class="huge-val" id="deepTempVal">42.6</span>
+                                    <span class="huge-unit">°C</span>
+                                </div>
+                                <div class="sensor-health-meter">
+                                    <span class="health-pct-label" data-i18n="lbl_sensor_health">Sensor Health</span>
+                                    <span class="health-pct-val" id="deepTempHealth">99.2%</span>
+                                </div>
+                            </div>
+
+                            <div class="deep-metrics-grid">
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_normal_range">Normal Range</span>
+                                    <span class="metric-val">30.0 - 80.0 °C</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_avg_value">Average Value</span>
+                                    <span class="metric-val" id="deepTempAvg">52.4 °C</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_peak_max">Peak (Max)</span>
+                                    <span class="metric-val text-red" id="deepTempMax">68.2 °C</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_lowest_min">Lowest (Min)</span>
+                                    <span class="metric-val text-blue" id="deepTempMin">38.1 °C</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_samples">Total Samples</span>
+                                    <span class="metric-val" id="deepTempSamples">0</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_condition">Condition</span>
+                                    <span class="metric-val text-green" id="deepTempCondition" data-i18n="lbl_nominal_thermal">Nominal Thermal</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Deep Sensor 2: Vibration -->
+                        <div class="glass-card deep-sensor-card" id="deepCardVib">
+                            <div class="deep-card-top">
+                                <div class="sensor-badge-wrapper">
+                                    <div class="sensor-icon-box vib-icon"><i class="fa-solid fa-wave-square"></i></div>
+                                    <div>
+                                        <h3 class="sensor-title-text" data-i18n="sensor_vibration">Vibration Sensor (RMS)</h3>
+                                        <div class="sensor-id-sub">Accelerometer ID: ACC-3AX-VB02</div>
+                                    </div>
+                                </div>
+                                <span class="status-indicator-tag tag-normal" id="deepVibTag" data-i18n="status_normal">NORMAL</span>
+                            </div>
+
+                            <div class="deep-live-val-row">
+                                <div class="primary-reading">
+                                    <span class="huge-val" id="deepVibVal">2.35</span>
+                                    <span class="huge-unit">mm/s</span>
+                                </div>
+                                <div class="sensor-health-meter">
+                                    <span class="health-pct-label" data-i18n="lbl_sensor_health">Sensor Health</span>
+                                    <span class="health-pct-val" id="deepVibHealth">98.5%</span>
+                                </div>
+                            </div>
+
+                            <div class="deep-metrics-grid">
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_normal_range">Normal Range</span>
+                                    <span class="metric-val">0.0 - 5.0 mm/s</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_avg_value">Average Value</span>
+                                    <span class="metric-val" id="deepVibAvg">1.82 mm/s</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_peak_max">Peak (Max)</span>
+                                    <span class="metric-val text-red" id="deepVibMax">3.40 mm/s</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_lowest_min">Lowest (Min)</span>
+                                    <span class="metric-val text-blue" id="deepVibMin">0.72 mm/s</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_samples">Total Samples</span>
+                                    <span class="metric-val" id="deepVibSamples">0</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_condition">Condition</span>
+                                    <span class="metric-val text-green" id="deepVibCondition" data-i18n="lbl_bearing_stable">Bearing Stable</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Deep Sensor 3: Current -->
+                        <div class="glass-card deep-sensor-card" id="deepCardCurr">
+                            <div class="deep-card-top">
+                                <div class="sensor-badge-wrapper">
+                                    <div class="sensor-icon-box curr-icon"><i class="fa-solid fa-bolt"></i></div>
+                                    <div>
+                                        <h3 class="sensor-title-text" data-i18n="sensor_current">Spindle Current</h3>
+                                        <div class="sensor-id-sub">Current Hall Probe: CT-DRIVE-CR03</div>
+                                    </div>
+                                </div>
+                                <span class="status-indicator-tag tag-normal" id="deepCurrTag" data-i18n="status_normal">NORMAL</span>
+                            </div>
+
+                            <div class="deep-live-val-row">
+                                <div class="primary-reading">
+                                    <span class="huge-val" id="deepCurrVal">7.62</span>
+                                    <span class="huge-unit">A</span>
+                                </div>
+                                <div class="sensor-health-meter">
+                                    <span class="health-pct-label" data-i18n="lbl_sensor_health">Sensor Health</span>
+                                    <span class="health-pct-val" id="deepCurrHealth">99.0%</span>
+                                </div>
+                            </div>
+
+                            <div class="deep-metrics-grid">
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_normal_range">Normal Range</span>
+                                    <span class="metric-val">0.0 - 15.0 A</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_avg_value">Average Value</span>
+                                    <span class="metric-val" id="deepCurrAvg">10.4 A</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_peak_max">Peak (Max)</span>
+                                    <span class="metric-val text-red" id="deepCurrMax">14.8 A</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_lowest_min">Lowest (Min)</span>
+                                    <span class="metric-val text-blue" id="deepCurrMin">5.2 A</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_samples">Total Samples</span>
+                                    <span class="metric-val" id="deepCurrSamples">0</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_condition">Condition</span>
+                                    <span class="metric-val text-green" id="deepCurrCondition" data-i18n="lbl_load_nominal">Load Nominal</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Deep Sensor 4: Pressure -->
+                        <div class="glass-card deep-sensor-card" id="deepCardPres">
+                            <div class="deep-card-top">
+                                <div class="sensor-badge-wrapper">
+                                    <div class="sensor-icon-box pres-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                                    <div>
+                                        <h3 class="sensor-title-text" data-i18n="sensor_pressure">Hydraulic Pressure</h3>
+                                        <div class="sensor-id-sub">Pressure Transmitter: PX-HYD-PR04</div>
+                                    </div>
+                                </div>
+                                <span class="status-indicator-tag tag-normal" id="deepPresTag" data-i18n="status_normal">NORMAL</span>
+                            </div>
+
+                            <div class="deep-live-val-row">
+                                <div class="primary-reading">
+                                    <span class="huge-val" id="deepPresVal">5.48</span>
+                                    <span class="huge-unit">bar</span>
+                                </div>
+                                <div class="sensor-health-meter">
+                                    <span class="health-pct-label" data-i18n="lbl_sensor_health">Sensor Health</span>
+                                    <span class="health-pct-val" id="deepPresHealth">97.8%</span>
+                                </div>
+                            </div>
+
+                            <div class="deep-metrics-grid">
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_normal_range">Normal Range</span>
+                                    <span class="metric-val">0.0 - 10.0 bar</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_avg_value">Average Value</span>
+                                    <span class="metric-val" id="deepPresAvg">5.62 bar</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_peak_max">Peak (Max)</span>
+                                    <span class="metric-val text-red" id="deepPresMax">7.80 bar</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_lowest_min">Lowest (Min)</span>
+                                    <span class="metric-val text-blue" id="deepPresMin">4.10 bar</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_samples">Total Samples</span>
+                                    <span class="metric-val" id="deepPresSamples">0</span>
+                                </div>
+                                <div class="deep-metric-box">
+                                    <span class="metric-key" data-i18n="lbl_condition">Condition</span>
+                                    <span class="metric-val text-green" id="deepPresCondition" data-i18n="lbl_fluid_stable">Fluid Line Stable</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <!-- ============================================================
+                     VIEW 3: LIVE CHARTS (Dedicated Full-Screen Analytics)
+                     ============================================================ -->
+                <div class="view-panel" id="view-charts">
+                    <div class="page-title-header">
+                        <div>
+                            <h2 class="page-main-title" data-i18n="page_live_charts_title">Full-Screen Live Sensor Waveforms & Trend Analytics</h2>
+                            <p class="page-sub-title" data-i18n="page_live_charts_subtitle">High-resolution time-series waveform streaming with threshold boundaries and dynamic statistical bands.</p>
+                        </div>
+                    </div>
+
+                    <!-- 4 Large Charts Grid -->
+                    <div class="four-charts-grid">
+                        
+                        <!-- Chart 1: Temperature Waveform -->
+                        <div class="glass-card deep-chart-card">
+                            <div class="chart-top-bar">
+                                <div class="chart-name-group">
+                                    <span class="chart-badge bg-orange"><i class="fa-solid fa-temperature-half"></i></span>
+                                    <h3 class="chart-heading" data-i18n="chart_temp_title">Temperature Stream (°C)</h3>
+                                </div>
+                                <div class="chart-stats-summary">
+                                    <span class="stat-pill"><span data-i18n="lbl_current">Current</span>: <strong id="chartCurrentTemp">--</strong></span>
+                                    <span class="stat-pill"><span data-i18n="lbl_avg">Avg</span>: <strong id="chartAvgTemp">--</strong></span>
+                                    <span class="stat-pill text-red"><span data-i18n="lbl_threshold">Threshold</span>: <strong>80.0 °C</strong></span>
+                                </div>
+                            </div>
+                            <div class="deep-canvas-wrapper">
+                                <canvas id="chartTempDeep"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart 2: Vibration Waveform -->
+                        <div class="glass-card deep-chart-card">
+                            <div class="chart-top-bar">
+                                <div class="chart-name-group">
+                                    <span class="chart-badge bg-purple"><i class="fa-solid fa-wave-square"></i></span>
+                                    <h3 class="chart-heading" data-i18n="chart_vib_title">Vibration Waveform (mm/s)</h3>
+                                </div>
+                                <div class="chart-stats-summary">
+                                    <span class="stat-pill"><span data-i18n="lbl_current">Current</span>: <strong id="chartCurrentVib">--</strong></span>
+                                    <span class="stat-pill"><span data-i18n="lbl_avg">Avg</span>: <strong id="chartAvgVib">--</strong></span>
+                                    <span class="stat-pill text-red"><span data-i18n="lbl_threshold">Threshold</span>: <strong>5.0 mm/s</strong></span>
+                                </div>
+                            </div>
+                            <div class="deep-canvas-wrapper">
+                                <canvas id="chartVibDeep"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart 3: Current Waveform -->
+                        <div class="glass-card deep-chart-card">
+                            <div class="chart-top-bar">
+                                <div class="chart-name-group">
+                                    <span class="chart-badge bg-cyan"><i class="fa-solid fa-bolt"></i></span>
+                                    <h3 class="chart-heading" data-i18n="chart_curr_title">Spindle Motor Current (A)</h3>
+                                </div>
+                                <div class="chart-stats-summary">
+                                    <span class="stat-pill"><span data-i18n="lbl_current">Current</span>: <strong id="chartCurrentCurr">--</strong></span>
+                                    <span class="stat-pill"><span data-i18n="lbl_avg">Avg</span>: <strong id="chartAvgCurr">--</strong></span>
+                                    <span class="stat-pill text-red"><span data-i18n="lbl_threshold">Threshold</span>: <strong>15.0 A</strong></span>
+                                </div>
+                            </div>
+                            <div class="deep-canvas-wrapper">
+                                <canvas id="chartCurrDeep"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart 4: Pressure Waveform -->
+                        <div class="glass-card deep-chart-card">
+                            <div class="chart-top-bar">
+                                <div class="chart-name-group">
+                                    <span class="chart-badge bg-blue"><i class="fa-solid fa-gauge-high"></i></span>
+                                    <h3 class="chart-heading" data-i18n="chart_pres_title">Hydraulic Line Pressure (bar)</h3>
+                                </div>
+                                <div class="chart-stats-summary">
+                                    <span class="stat-pill"><span data-i18n="lbl_current">Current</span>: <strong id="chartCurrentPres">--</strong></span>
+                                    <span class="stat-pill"><span data-i18n="lbl_avg">Avg</span>: <strong id="chartAvgPres">--</strong></span>
+                                    <span class="stat-pill text-red"><span data-i18n="lbl_threshold">Threshold</span>: <strong>10.0 bar</strong></span>
+                                </div>
+                            </div>
+                            <div class="deep-canvas-wrapper">
+                                <canvas id="chartPresDeep"></canvas>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <!-- ============================================================
+                     VIEW 4: DEDICATED VOICE ASSISTANT SPACE & FULL CHAT HISTORY
+                     ============================================================ -->
+                <div class="view-panel" id="view-voice">
+                    <div class="page-title-header">
+                        <div>
+                            <h2 class="page-main-title" data-i18n="page_voice_title">AI Voice Assistant & Conversational Intelligence Hub</h2>
+                            <p class="page-sub-title" data-i18n="page_voice_subtitle">Ask questions using speech or text in English, Telugu, or Hindi. Full session conversation history is preserved below.</p>
+                        </div>
+                        <div class="page-header-actions">
+                            <button class="btn-secondary-action" onclick="clearVoiceChatHistory()">
+                                <i class="fa-solid fa-trash-can"></i> <span data-i18n="btn_clear_voice_history">Clear History</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Voice Hub Main Split Grid -->
+                    <div class="voice-hub-split-grid">
+                        
+                        <!-- Left Panel: Interactive Mic & Command Station -->
+                        <div class="glass-card voice-command-station">
+                            <div class="station-header">
+                                <div class="station-badge"><i class="fa-solid fa-microchip"></i> <span data-i18n="lbl_speech_engine">Natural Language Engine</span></div>
+                                <span class="lang-tag-pill" id="voiceActiveLangPill">Language: English (en-US)</span>
+                            </div>
+
+                            <div class="big-mic-container">
+                                <button class="big-mic-btn" id="voiceHubMicBtn" onclick="toggleVoiceRecognition(true)">
+                                    <div class="big-mic-ring"></div>
+                                    <i class="fa-solid fa-microphone" id="voiceHubMicIcon"></i>
+                                </button>
+                                <div class="big-mic-status" id="voiceHubStatusText" data-i18n="va_status_ready">Click to speak...</div>
+                                <div class="speech-interim-preview" id="voiceInterimPreview" style="display: none;"></div>
+                            </div>
+
+                            <!-- Text & Speech Hybrid Query Input Bar -->
+                            <div class="voice-input-bar">
+                                <input type="text" id="voiceTextInput" placeholder="Type a question or click the microphone to speak..." onkeypress="handleVoiceInputKey(event)">
+                                <button class="btn-voice-send" onclick="submitTextQuery()" title="Send Query">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </div>
+
+                            <!-- Categorized Suggestion Chips -->
+                            <div class="voice-category-chips">
+                                <div class="chip-group-label" data-i18n="lbl_quick_diagnostics">Quick Telemetry Queries:</div>
+                                <div class="va-chips-list">
+                                    <button class="va-chip-btn" onclick="sendVoiceQuery('What is the current machine health?')" data-i18n="chip_how_machine">How is the machine?</button>
+                                    <button class="va-chip-btn" onclick="sendVoiceQuery('What is the failure risk?')" data-i18n="chip_failure_risk">What is the failure risk?</button>
+                                    <button class="va-chip-btn" onclick="sendVoiceQuery('Show latest sensor values')" data-i18n="chip_latest_sensors">Show latest sensor values</button>
+                                    <button class="va-chip-btn" onclick="sendVoiceQuery('What is the temperature?')" data-i18n="chip_temp_query">What is the temperature?</button>
+                                    <button class="va-chip-btn" onclick="sendVoiceQuery('What is the vibration?')" data-i18n="chip_vib_query">What is the vibration?</button>
+                                    <button class="va-chip-btn" onclick="sendVoiceQuery('What is the spindle current?')" data-i18n="chip_curr_query">What is the current?</button>
+                                    <button class="va-chip-btn" onclick="sendVoiceQuery('What is the hydraulic pressure?')" data-i18n="chip_pres_query">What is the pressure?</button>
+                                    <button class="va-chip-btn" onclick="sendVoiceQuery('Give maintenance advice')" data-i18n="chip_maint_advice">Give maintenance advice</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Chronological Voice & Query History Log -->
+                        <div class="glass-card voice-history-station">
+                            <div class="history-station-head">
+                                <span class="sec-title"><i class="fa-solid fa-comments"></i> <span data-i18n="lbl_voice_session_history">Voice & Query History</span></span>
+                                <span class="history-count-badge" id="voiceHistoryCount">0 Exchanges</span>
+                            </div>
+
+                            <div class="voice-chat-feed" id="voiceChatHistoryFeed">
+                                <!-- Chat bubbles inserted dynamically -->
+                                <div class="chat-empty-state" id="voiceChatEmptyState">
+                                    <i class="fa-solid fa-microphone-slash"></i>
+                                    <p data-i18n="msg_no_voice_history">No queries asked in this session yet. Speak into the microphone or click a query chip to start!</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <!-- ============================================================
+                     VIEW 5: HISTORY (Full Telemetry Stream Log)
+                     ============================================================ -->
+                <div class="view-panel" id="view-history">
+                    <div class="page-title-header">
+                        <div>
+                            <h2 class="page-main-title" data-i18n="page_history_title">Historical Telemetry Stream Logs</h2>
+                            <p class="page-sub-title" data-i18n="page_history_subtitle">Chronological record of sensor packet transmissions with ML predicted risk and condition classifications.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card full-history-card">
+                        <div class="history-toolbar">
+                            <div class="search-input-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="historySearchInput" placeholder="Search timestamp or status..." oninput="filterHistoryTable()">
+                            </div>
+                            <div class="history-filter-actions">
+                                <select id="historyStatusFilter" onchange="filterHistoryTable()">
+                                    <option value="ALL" data-i18n="opt_all_status">All Statuses</option>
+                                    <option value="NORMAL" data-i18n="opt_normal_only">NORMAL</option>
+                                    <option value="WARNING" data-i18n="opt_warning_only">WARNING</option>
+                                    <option value="CRITICAL" data-i18n="opt_critical_only">CRITICAL</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-scroll-container">
+                            <table class="full-data-table" id="fullHistoryTable">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="th_timestamp">Timestamp</th>
+                                        <th data-i18n="th_temp">Temperature (°C)</th>
+                                        <th data-i18n="th_vib">Vibration (mm/s)</th>
+                                        <th data-i18n="th_curr">Current (A)</th>
+                                        <th data-i18n="th_pres">Pressure (bar)</th>
+                                        <th data-i18n="th_failure_risk">Failure Risk</th>
+                                        <th data-i18n="th_health_score">Health Score</th>
+                                        <th data-i18n="th_status">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fullHistoryTableBody">
+                                    <tr><td colspan="8" class="table-loading-text" data-i18n="msg_loading_history">Loading historical telemetry buffer...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- ============================================================
+                     VIEW 6: ALERTS (Dedicated Risk & Anomaly Center)
+                     ============================================================ -->
+                <div class="view-panel" id="view-alerts">
+                    <div class="page-title-header">
+                        <div>
+                            <h2 class="page-main-title" data-i18n="page_alerts_title">Predictive Maintenance Alerts & Anomaly Center</h2>
+                            <p class="page-sub-title" data-i18n="page_alerts_subtitle">Real-time classification of abnormal mechanical behavior, thermal drifts, and imminent failure warnings.</p>
+                        </div>
+                        <button class="btn-primary-action" onclick="clearAlertHistory()"><i class="fa-solid fa-trash"></i> <span data-i18n="btn_clear_alerts">Clear Alert Log</span></button>
+                    </div>
+
+                    <div class="alerts-deck-grid" id="fullAlertsContainer">
+                        <div class="glass-card alert-full-card alert-state-info">
+                            <div class="alert-badge-icon"><i class="fa-solid fa-circle-check"></i></div>
+                            <div class="alert-info-content">
+                                <div class="alert-headline" data-i18n="alert_sys_initialized">PredictX AI Diagnostic Engine Active</div>
+                                <div class="alert-detail" data-i18n="alert_sys_initialized_desc">Continuous telemetry stream connected. Random Forest ML model monitoring sensor variance.</div>
+                                <div class="alert-timestamp-line">20 May 2025 11:24:30 AM</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- ============================================================
+                     VIEW 7: REPORTS (Asset Health Summary)
+                     ============================================================ -->
+                <div class="view-panel" id="view-reports">
+                    <div class="page-title-header">
+                        <div>
+                            <h2 class="page-main-title" data-i18n="page_reports_title">Asset Health & Reliability Report</h2>
+                            <p class="page-sub-title" data-i18n="page_reports_subtitle">Executive maintenance overview and reliability index for CNC Milling Spindle Unit #4.</p>
+                        </div>
+                    </div>
+
+                    <div class="reports-summary-grid">
+                        <div class="glass-card report-kpi">
+                            <div class="rep-label" data-i18n="rep_predicted_uptime">Predicted Spindle Uptime</div>
+                            <div class="rep-value text-green">99.4%</div>
+                            <div class="rep-desc" data-i18n="rep_uptime_desc">Based on current sensor baseline</div>
+                        </div>
+                        <div class="glass-card report-kpi">
+                            <div class="rep-label" data-i18n="rep_mtbf">Estimated MTBF</div>
+                            <div class="rep-value text-cyan">4,280 <small>Hours</small></div>
+                            <div class="rep-desc" data-i18n="rep_mtbf_desc">Mean Time Between Failures</div>
+                        </div>
+                        <div class="glass-card report-kpi">
+                            <div class="rep-label" data-i18n="rep_model_confidence">ML Model Confidence</div>
+                            <div class="rep-value text-purple">98.9%</div>
+                            <div class="rep-desc" data-i18n="rep_model_conf_desc">Random Forest F1-Score: 0.968</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card report-checklist-card">
+                        <h3 class="checklist-title" data-i18n="rep_checklist_title">Standard Preventive Maintenance Checklist</h3>
+                        <ul class="checklist-items">
+                            <li><i class="fa-solid fa-circle-check text-green"></i> <span data-i18n="chk_1">Spindle Bearing Lubrication Inspection (Monthly)</span></li>
+                            <li><i class="fa-solid fa-circle-check text-green"></i> <span data-i18n="chk_2">Hydraulic Line Pressure Seal Verification (Bi-weekly)</span></li>
+                            <li><i class="fa-solid fa-circle-check text-green"></i> <span data-i18n="chk_3">Drive Motor Current Draw Calibration (Quarterly)</span></li>
+                            <li><i class="fa-solid fa-circle-check text-green"></i> <span data-i18n="chk_4">Thermal Heat Sink & Fan Filter Cleaning (Weekly)</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+
+                <!-- ============================================================
+                     VIEW 8: SETTINGS (Simulator Controls & Speech Config)
+                     ============================================================ -->
+                <div class="view-panel" id="view-settings">
+                    <div class="page-title-header">
+                        <div>
+                            <h2 class="page-main-title" data-i18n="page_settings_title">Platform Configuration & Simulator Settings</h2>
+                            <p class="page-sub-title" data-i18n="page_settings_subtitle">Adjust streaming speed, voice speech audio synthesis, and telemetry intervals.</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-grid">
+                        <div class="glass-card setting-card">
+                            <h3 class="setting-title"><i class="fa-solid fa-gauge"></i> <span data-i18n="set_simulator_speed">Simulator Stream Speed</span></h3>
+                            <p class="setting-desc" data-i18n="set_simulator_desc">Control how rapidly sensor rows from sensor_data.csv are streamed.</p>
+                            <div class="speed-btn-group">
+                                <button class="btn-speed active" onclick="setSpeed(2.0, this)">1x (2.0s - Default)</button>
+                                <button class="btn-speed" onclick="setSpeed(1.0, this)">2x (1.0s)</button>
+                                <button class="btn-speed" onclick="setSpeed(0.5, this)">4x (0.5s)</button>
+                            </div>
+                        </div>
+
+                        <div class="glass-card setting-card">
+                            <h3 class="setting-title"><i class="fa-solid fa-volume-high"></i> <span data-i18n="set_voice_audio">Voice Assistant Spoken Audio</span></h3>
+                            <p class="setting-desc" data-i18n="set_voice_desc">Enable or disable spoken voice feedback (Text-to-Speech).</p>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="chkAudioFeedback" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Gemini 2.0 Flash Live AI Key Card -->
+                        <div class="glass-card setting-card" style="grid-column: 1 / -1;">
+                            <h3 class="setting-title"><i class="fa-solid fa-brain text-cyan"></i> <span>Google Gemini 2.0 Flash Live AI Key</span></h3>
+                            <p class="setting-desc">Connect your Google Gemini API key to activate real-time conversational intelligence in Telugu, Hindi, and English grounded in live CNC machine telemetry.</p>
+                            <div class="gemini-key-input-wrapper" style="display: flex; gap: 0.75rem; align-items: center; margin-top: 0.75rem; flex-wrap: wrap;">
+                                <input type="password" id="inputGeminiApiKey" placeholder="Enter Gemini API Key (AIzaSy...)" style="flex: 1; min-width: 280px; padding: 0.6rem 0.9rem; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 6px; color: #fff; font-family: var(--font-mono); font-size: 0.85rem; outline: none;" />
+                                <button class="btn-primary-action" onclick="saveGeminiApiKey()"><i class="fa-solid fa-key"></i> <span>Save & Activate</span></button>
+                                <button class="btn-secondary-action" onclick="testGeminiApiKey()"><i class="fa-solid fa-bolt"></i> <span>Test Key</span></button>
+                            </div>
+                            <div id="geminiKeyStatusMsg" style="margin-top: 0.75rem; font-size: 0.8rem; font-family: var(--font-mono); display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="badge-gemini-status" id="badgeGeminiStatus" style="color: #94a3b8;"><i class="fa-solid fa-circle-dot"></i> Checking Gemini Status...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- ============================================================
+                     VIEW 9: ABOUT (Architecture & Project Specs)
+                     ============================================================ -->
+                <div class="view-panel" id="view-about">
+                    <div class="page-title-header">
+                        <div>
+                            <h2 class="page-main-title" data-i18n="page_about_title">About PredictX Industrial AI</h2>
+                            <p class="page-sub-title" data-i18n="page_about_subtitle">Smart Predictive Maintenance Prototype engineered for Smart India Hackathon.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card about-card">
+                        <h3 class="about-headline">PredictX: Zero-Hardware Industrial IoT Predictive Platform</h3>
+                        <p class="about-p" data-i18n="about_desc_p1">PredictX demonstrates end-to-end predictive maintenance for mission-critical industrial assets. By taking time-series historical sensor telemetry, streaming records at authentic intervals, and evaluating them in real time through an ML Random Forest model, maintenance teams obtain actionable insights before catastrophic failures happen.</p>
+                        
+                        <div class="about-specs-grid">
+                            <div class="spec-pill"><strong>Tech Stack:</strong> Python, Flask, Pandas, Scikit-learn, Chart.js, HTML5, CSS3, JavaScript</div>
+                            <div class="spec-pill"><strong>Languages Supported:</strong> English, Telugu (తెలుగు), Hindi (हिन्दी)</div>
+                            <div class="spec-pill"><strong>Dataset:</strong> <code>data/sensor_data.csv</code></div>
+                            <div class="spec-pill"><strong>Model:</strong> <code>models/predictive_maintenance_model.pkl</code></div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <!-- Application Script -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
